@@ -4,14 +4,13 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-  "dev": "ts-node-dev --respawn --transpile-only server/src/server.ts",
-  "start": "node dist/server/src/server.js",
-  "build": "tsc",
-  "test": "playwright test",
-  "test:cf": "playwright test --project=chromium --project=firefox",
-  "report": "playwright show-report"
-}
-,
+    "dev": "ts-node-dev --respawn --transpile-only server/src/server.ts",
+    "start": "node dist/server/src/server.js",
+    "build": "tsc",
+    "test": "playwright test",
+    "test:cf": "playwright test --project=chromium --project=firefox",
+    "report": "playwright show-report"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Maharshi1208/cross-browser-testing-service.git"
@@ -32,6 +31,7 @@
   },
   "dependencies": {
     "cors": "^2.8.5",
-    "express": "^5.1.0"
+    "express": "^5.1.0",
+    "zod": "^4.1.5"
   }
 }

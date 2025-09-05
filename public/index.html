@@ -1,0 +1,108 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Cross-Browser Testing Service</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <style>
+      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding: 24px; max-width: 800px; margin: auto; }
+      label { display: block; margin: 8px 0 4px; font-weight: 600; }
+      input[type=text], select { width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .card { border: 1px solid #eee; padding: 16px; border-radius: 12px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+      button { padding: 10px 16px; border: 0; border-radius: 8px; background: #0a8; color: white; font-weight: 700; cursor: pointer; }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      .muted { color: #666; font-size: 12px; }
+      .out { margin-top: 16px; }
+      .note { background: #fff8e5; border: 1px solid #ffe2a7; padding: 10px 12px; border-radius: 8px; margin: 8px 0; }
+    </style>
+  </head>
+  <body>
+    <h1>Cross-Browser Testing Service</h1>
+    <p class="muted">Trigger Playwright tests across browsers and get timestamped HTML reports.</p>
+
+    <div class="card">
+      <div class="row">
+        <div style="flex:1 1 280px">
+          <label for="preset">Preset</label>
+          <select id="preset">
+            <option value="">(none)</option>
+            <option value="example">example</option>
+            <option value="staging">staging</option>
+            <option value="prod">prod</option>
+          </select>
+          <div class="muted">If a preset is chosen, it overrides the URL field.</div>
+        </div>
+        <div style="flex:2 1 380px">
+          <label for="url">URL</label>
+          <input id="url" type="text" placeholder="https://example.com" />
+        </div>
+      </div>
+
+      <label>Browsers</label>
+      <div class="row">
+        <label><input type="checkbox" id="b-chromium" checked /> Chromium</label>
+        <label><input type="checkbox" id="b-firefox" checked /> Firefox</label>
+        <label><input type="checkbox" id="b-webkit" checked /> WebKit</label>
+      </div>
+
+      <div class="note">Tip: On WSL, WebKit may fail locally due to Linux libraries; it still runs in CI.</div>
+
+      <div style="margin-top:12px;">
+        <button id="runBtn">Run</button>
+      </div>
+      <div id="out" class="out"></div>
+    </div>
+
+    <script>
+      const el = (id) => document.getElementById(id);
+      const out = el('out');
+      el('runBtn').addEventListener('click', async () => {
+        out.innerHTML = '';
+        const preset = el('preset').value || undefined;
+        const url = el('url').value || undefined;
+        const browsers = [];
+        if (el('b-chromium').checked) browsers.push('chromium');
+        if (el('b-firefox').checked) browsers.push('firefox');
+        if (el('b-webkit').checked) browsers.push('webkit');
+
+        if (browsers.length === 0) {
+          out.textContent = 'Select at least one browser.'; return;
+        }
+
+        el('runBtn').disabled = true;
+        out.textContent = 'Running... this may take a bit.';
+
+        try {
+          const res = await fetch('/run', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preset, url, browsers })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            out.textContent = 'Error: ' + (data.error || res.statusText);
+            return;
+          }
+
+          const list = (data.results || []).map(r => {
+            const status = r.status === 'ok' ? '✅' : '❌';
+            const link = r.link ? `<a href="${r.link}" target="_blank">report</a>` : '';
+            const note = r.note ? ` — <span class="muted">${r.note}</span>` : '';
+            return `<li>${status} <b>${r.browser}</b> ${link}${note}</li>`;
+          }).join('');
+
+          out.innerHTML = `
+            <p><b>${data.status}</b> · Target: <code>${data.url}</code></p>
+            <p><a href="${data.summaryUrl}" target="_blank">Open summary</a></p>
+            <ul>${list}</ul>
+          `;
+        } catch (e) {
+          out.textContent = 'Error: ' + e.message;
+        } finally {
+          el('runBtn').disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
