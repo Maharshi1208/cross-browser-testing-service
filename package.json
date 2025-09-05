@@ -1,0 +1,37 @@
+{
+  "name": "cross-browser-testing-service",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+  "dev": "ts-node-dev --respawn --transpile-only server/src/server.ts",
+  "start": "node dist/server/src/server.js",
+  "build": "tsc",
+  "test": "playwright test",
+  "test:cf": "playwright test --project=chromium --project=firefox",
+  "report": "playwright show-report"
+}
+,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Maharshi1208/cross-browser-testing-service.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Maharshi1208/cross-browser-testing-service/issues"
+  },
+  "homepage": "https://github.com/Maharshi1208/cross-browser-testing-service#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.3.1",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.9.2"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0"
+  }
+}
